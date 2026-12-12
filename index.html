@@ -72,7 +72,7 @@ img{display:block;max-width:100%}
 
 /* hero */
 .hero{position:relative;overflow:hidden;min-height:calc(100vh - 74px);min-height:calc(100svh - 74px);display:flex;align-items:center;justify-content:center}
-.hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .hero-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
 .hero-bg i:nth-child(1){width:60vmax;height:60vmax;left:-18vmax;top:-22vmax;background:radial-gradient(closest-side,rgba(217,37,27,.55),transparent);animation:drift1 22s ease-in-out infinite alternate}
 .hero-bg i:nth-child(2){width:52vmax;height:52vmax;right:-20vmax;bottom:-26vmax;background:radial-gradient(closest-side,rgba(255,68,54,.38),transparent);animation:drift2 26s ease-in-out infinite alternate}
@@ -83,9 +83,19 @@ img{display:block;max-width:100%}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 40%,var(--bg) 100%)}
 .hero .reveal{transform:none;filter:blur(18px);transition:opacity 1.6s cubic-bezier(.2,.8,.2,1),filter 1.6s cubic-bezier(.2,.8,.2,1)}
 .hero .reveal.in{filter:none}
-.scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-.scroll-cue i{width:1px;height:38px;background:linear-gradient(var(--muted),transparent);animation:cue 2.4s ease-in-out infinite;transform-origin:top}
-@keyframes cue{0%{transform:scaleY(0);opacity:0}30%{opacity:1}100%{transform:scaleY(1);opacity:0}}
+.scroll-cue{position:absolute;left:50%;bottom:30px;z-index:2;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;text-decoration:none;color:var(--muted);transition:opacity .5s,transform .5s}
+.scroll-cue.gone{opacity:0;transform:translate(-50%,12px);pointer-events:none}
+.scroll-cue .mouse{position:relative;width:26px;height:42px;border-radius:14px;box-shadow:0 0 0 1.5px rgba(244,242,238,.45) inset;transition:box-shadow .3s}
+.scroll-cue .mouse::before{content:"";position:absolute;left:50%;top:8px;width:5px;height:9px;margin-left:-2.5px;border-radius:3px;background:var(--red);box-shadow:0 0 10px rgba(255,68,54,.9);animation:wheel 1.8s cubic-bezier(.65,0,.35,1) infinite}
+.scroll-cue .lbl{font-size:11px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;padding-left:.28em}
+.scroll-cue .chev{display:flex;flex-direction:column;align-items:center;margin-top:-4px}
+.scroll-cue .chev i{width:9px;height:9px;border-right:1.5px solid var(--red);border-bottom:1.5px solid var(--red);transform:rotate(45deg);margin-top:-3px;opacity:0;animation:chev 1.8s ease-in-out infinite}
+.scroll-cue .chev i:nth-child(2){animation-delay:.2s}
+.scroll-cue:hover .mouse{box-shadow:0 0 0 1.5px var(--text) inset}
+.scroll-cue:hover{color:var(--text)}
+@keyframes wheel{0%{transform:translateY(0);opacity:0}20%{opacity:1}70%{transform:translateY(13px);opacity:0}100%{opacity:0}}
+@keyframes chev{0%,100%{opacity:0;transform:rotate(45deg) translate(-3px,-3px)}50%{opacity:1;transform:rotate(45deg) translate(0,0)}}
+@media (max-width:760px){.scroll-cue{bottom:22px}}
 .grid-bg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:calc(100%/6) 160px;opacity:.45;mask-image:radial-gradient(70% 55% at 50% 25%,#000,transparent);-webkit-mask-image:radial-gradient(70% 55% at 50% 25%,#000,transparent)}
 .hero-in{position:relative;z-index:1;text-align:center;padding-top:40px;padding-bottom:90px;width:100%}
 .hero h1{font-size:clamp(40px,5.8vw,84px);margin:0}
@@ -330,7 +340,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1 class="disp reveal">The world is<br>full of stories.</h1>
     <p class="sub reveal">We’re here to make yours<span class="disp">impossible to ignore.</span></p>
   </div>
-  <a class="scroll-cue" href="#talk" aria-label="Scroll down"><span>Scroll</span><i></i></a>
+  <a class="scroll-cue" id="scrollCue" href="#talk" aria-label="Scroll down"><span class="mouse" aria-hidden="true"></span><span class="lbl">Scroll to explore</span><span class="chev" aria-hidden="true"><i></i><i></i></span></a>
 </section>
 
 <!-- FORM + 5 CRORE -->
@@ -650,6 +660,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   function onScroll(){
     var y = scrollY;
     if(y > lastY && y > 500) nav.classList.add('hide'); else nav.classList.remove('hide');
+    var cue = document.getElementById('scrollCue'); if(cue) cue.classList.toggle('gone', y > 80);
     lastY = y;
     placeCoin();
     ticking = false;
