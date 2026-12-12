@@ -101,8 +101,15 @@ img{display:block;max-width:100%}
 .f input{width:100%;font-family:var(--sans);font-size:16px;color:var(--text);background:var(--card-2);border:0;border-radius:12px;padding:15px 14px;box-shadow:0 0 0 1px var(--line) inset;outline:none;transition:box-shadow .2s}
 .f input::placeholder{color:#7b7770}
 .f input:focus{box-shadow:0 0 0 2px var(--red) inset}
+.f input:-webkit-autofill,.f input:-webkit-autofill:hover,.f input:-webkit-autofill:focus,.f input:autofill{-webkit-text-fill-color:var(--text);caret-color:var(--text);-webkit-box-shadow:0 0 0 1px var(--line) inset,0 0 0 1000px var(--card-2) inset;box-shadow:0 0 0 1px var(--line) inset,0 0 0 1000px var(--card-2) inset;transition:background-color 99999s ease-out 0s}
+.f input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 2px var(--red) inset,0 0 0 1000px var(--card-2) inset;box-shadow:0 0 0 2px var(--red) inset,0 0 0 1000px var(--card-2) inset}
+.f.bad input:-webkit-autofill{-webkit-box-shadow:0 0 0 2px #ff8a7f inset,0 0 0 1000px var(--card-2) inset;box-shadow:0 0 0 2px #ff8a7f inset,0 0 0 1000px var(--card-2) inset}
+.f .tel .cc{z-index:1}
 .f .err{display:none;font-weight:500;color:#ff8a7f;font-size:12.5px}
 .f.bad input{box-shadow:0 0 0 2px #ff8a7f inset}
+.f .tel{position:relative;display:block}
+.f .tel .cc{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:16px;font-weight:600;color:var(--text);padding-right:10px;border-right:1px solid var(--line);line-height:1.2;pointer-events:none}
+.f .tel input{padding-left:62px;letter-spacing:.02em}
 .f.bad .err{display:block}
 fieldset{border:0;margin:0;padding:0;min-width:0}
 legend{font-size:14px;font-weight:600;color:#e3dfd8;padding:0;margin-bottom:10px;line-height:1.45}
@@ -317,7 +324,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <!-- page 2 -->
           <div class="step" data-step="2">
             <label class="f">Name<input name="name" type="text" placeholder="Full name" autocomplete="name"><span class="err">Please enter your name</span></label>
-            <label class="f">Contact number<input name="phone" type="tel" placeholder="+91" autocomplete="tel"><span class="err">Please enter a valid number</span></label>
+            <label class="f">Contact number<span class="tel"><span class="cc" aria-hidden="true">+91</span><input name="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210" autocomplete="tel-national" aria-label="10-digit mobile number"></span><span class="err">Enter a valid 10-digit Indian mobile number</span></label>
             <label class="f">Email<input name="email" type="email" placeholder="you@email.com" autocomplete="email"><span class="err">Please enter a valid email</span></label>
             <fieldset data-req>
               <legend>Do you have an existing channel?</legend>
@@ -679,7 +686,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     d.append('what_do', form.elements.what_do.value.trim());
     d.append('looking_for', pick('looking_for'));
     d.append('name', form.elements.name.value.trim());
-    d.append('phone', form.elements.phone.value.trim());
+    d.append('phone', '+91 ' + form.elements.phone.value.trim());
     d.append('email', form.elements.email.value.trim());
     d.append('has_channel', pick('has_channel'));
     d.append('channel_link', pick('has_channel') === 'Yes' ? form.elements.channel_link.value.trim() : '');
@@ -699,6 +706,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   });
 
   function setBad(input, bad){ var f = input.closest('.f'); if(f) f.classList.toggle('bad', bad); return !bad; }
+  (function(ph){
+    function clean(v){ v = String(v).replace(/\D/g,''); if(v.length > 10 && v.slice(0,2) === '91') v = v.slice(2); if(v.length > 10 && v.charAt(0) === '0') v = v.slice(1); if(v.length === 11 && v.charAt(0) === '0') v = v.slice(1); return v.slice(0,10); }
+    ph.removeAttribute('maxlength');
+    ph.addEventListener('input', function(){ var c = clean(ph.value); if(c !== ph.value) ph.value = c; if(/^[6-9]\d{9}$/.test(c)) setBad(ph, false); });
+    ph.addEventListener('blur', function(){ if(ph.value) setBad(ph, !/^[6-9]\d{9}$/.test(ph.value)); });
+  })(form.elements.phone);
   function checkStep(n){
     var el = steps[n-1], ok = true;
     el.querySelectorAll('fieldset[data-req]').forEach(function(fs){
@@ -707,7 +720,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if(n === 1){ if(!setBad(form.elements.what_do, form.elements.what_do.value.trim().length < 2)) ok = false; }
     if(n === 2){
       if(!setBad(form.elements.name, form.elements.name.value.trim().length < 2)) ok = false;
-      if(!setBad(form.elements.phone, form.elements.phone.value.replace(/\D/g,'').length < 10)) ok = false;
+      if(!setBad(form.elements.phone, !/^[6-9]\d{9}$/.test(form.elements.phone.value))) ok = false;
       var em = form.elements.email.value.trim();
       if(!setBad(form.elements.email, !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))) ok = false;
       var yes = form.querySelector('input[name="has_channel"][value="Yes"]').checked;
