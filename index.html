@@ -733,7 +733,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var form = card.querySelector('form'), body = card.querySelector('.formbody'), done = card.querySelector('.done');
   var steps = form.querySelectorAll('.step'), cur = card.querySelector('.cur'), bar = card.querySelector('.bar i'), errEl = card.querySelector('.send-err');
   var linkBox = form.querySelector('.link-in'), now = 1;
-  var leadId = 'L' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase();
+  function newLeadId(){ return 'L' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase(); }
+  var leadId = newLeadId();
+  /* coming back with the Back button restores the old page from memory: start a fresh lead */
+  window.addEventListener('pageshow', function(ev){
+    if(ev.persisted){ leadId = newLeadId(); try{ form.reset(); }catch(e){} location.reload(); }
+  });
   function pick(n){ var r = form.querySelector('input[name="' + n + '"]:checked'); return r ? r.value : ''; }
   function payload(stage){
     var d = new URLSearchParams();
@@ -822,6 +827,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     send('Submitted')
       .then(function(){
         try{ sessionStorage.setItem('chillar_name', form.elements.name.value.trim().replace(/\s+/g,' ')); }catch(e){}
+        leadId = newLeadId();
         if(/claude|usercontent/.test(location.hostname)){ showDone(); return; }
         setTimeout(function(){ location.href = 'thank-you/'; }, 300);
       })
