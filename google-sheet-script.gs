@@ -74,14 +74,11 @@ function sendWelcome(email, name) {
   var text = 'Hi ' + first + ',\n\n' +
     "Good things start with a conversation. Glad we're starting one.\n\n" +
     "We've received your details and look forward to exploring what we can create together.\n\n" +
-    'Talk soon,\nTeam Chillar Productions';
-  var html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222">' +
-    '<p>Hi ' + escapeHtml(first) + ',</p>' +
-    '<p>Good things start with a conversation. Glad we&#39;re starting one.</p>' +
-    '<p>We&#39;ve received your details and look forward to exploring what we can create together.</p>' +
-    '<p>Talk soon,<br>Team Chillar Productions</p></div>';
+    'Talk soon,\n' +
+    'Team Chillar Productions\n' +
+    'chillarproductions.in | +91 93112 34921';
 
-  var opts = { name: FROM_NAME, htmlBody: html, replyTo: FROM_EMAIL };
+  var opts = { name: FROM_NAME, replyTo: FROM_EMAIL };
   var me = Session.getEffectiveUser().getEmail();
   var canSendAs = me === FROM_EMAIL || GmailApp.getAliases().indexOf(FROM_EMAIL) !== -1;
   if (me !== FROM_EMAIL && canSendAs) opts.from = FROM_EMAIL;
@@ -100,9 +97,4 @@ function testWelcomeEmail() {
   Logger.log(sendWelcome(FROM_EMAIL, 'Test'));
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, function (c) {
-    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-  });
-}
 // ===== END ADDED =====
